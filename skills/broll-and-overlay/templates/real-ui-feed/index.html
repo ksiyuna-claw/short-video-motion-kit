@@ -1,0 +1,521 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      :root {
+        --bg: #0c0b0a;
+        --paper: #f4efe6;
+        --dim: rgba(244, 239, 230, 0.52);
+        --gold: #d4af72;
+        --red: #ff3b5c;
+        --font: "Noto Sans SC", sans-serif;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body {
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: var(--bg);
+        font-family: var(--font);
+        color: var(--paper);
+        -webkit-font-smoothing: antialiased;
+      }
+      #root {
+        position: relative;
+        width: 1920px;
+        height: 1080px;
+        background: var(--bg);
+      }
+      #stage {
+        position: relative;
+        width: 1920px;
+        height: 1080px;
+        background:
+          radial-gradient(960px 680px at 66% 52%, rgba(212, 175, 114, 0.16), transparent 65%),
+          radial-gradient(640px 520px at 24% 48%, rgba(255, 59, 92, 0.08), transparent 68%),
+          #0c0b0a;
+        perspective: 1800px;
+        overflow: hidden;
+      }
+
+      /* Left editorial narrative */
+      .left-copy {
+        position: absolute;
+        left: 120px;
+        top: 260px;
+        width: 780px;
+        z-index: 5;
+      }
+      .status-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 20px;
+        border-radius: 999px;
+        background: rgba(255, 59, 92, 0.14);
+        border: 1px solid rgba(255, 59, 92, 0.35);
+        color: #ff6b84;
+        font-size: 22px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        margin-bottom: 32px;
+      }
+      .status-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: #ff3b5c;
+      }
+      .status-pill.good {
+        background: rgba(212, 175, 114, 0.16);
+        border-color: rgba(212, 175, 114, 0.45);
+        color: var(--gold);
+      }
+      .status-pill.good .status-dot {
+        background: var(--gold);
+      }
+
+      .hero-line {
+        font-size: 76px;
+        font-weight: 900;
+        line-height: 1.18;
+        letter-spacing: -0.02em;
+        margin-bottom: 24px;
+      }
+      .hero-line .accent { color: var(--gold); }
+      .hero-line .muted { color: rgba(244, 239, 230, 0.35); text-decoration: line-through; text-decoration-color: var(--red); text-decoration-thickness: 5px; }
+
+      .sub-line {
+        font-size: 30px;
+        color: var(--dim);
+        line-height: 1.55;
+      }
+
+      /* Swipe counter metric */
+      .metric-box {
+        position: absolute;
+        left: 120px;
+        bottom: 130px;
+        display: flex;
+        gap: 48px;
+        z-index: 5;
+      }
+      .metric-val {
+        font-size: 52px;
+        font-weight: 900;
+        font-variant-numeric: tabular-nums;
+        color: var(--paper);
+      }
+      .metric-lbl {
+        font-size: 20px;
+        color: var(--dim);
+        margin-top: 4px;
+      }
+
+      /* 3D iPhone Stage */
+      .phone-wrap {
+        position: absolute;
+        right: 210px;
+        top: 90px;
+        width: 440px;
+        height: 900px;
+        transform-style: preserve-3d;
+        transform: rotateY(-16deg) rotateX(6deg) scale(0.96);
+        z-index: 10;
+      }
+      .phone-bezel {
+        position: relative;
+        width: 440px;
+        height: 900px;
+        border-radius: 64px;
+        background: linear-gradient(145deg, #3a3632 0%, #171513 50%, #2a2622 100%);
+        padding: 14px;
+        box-shadow:
+          -36px 48px 96px rgba(0, 0, 0, 0.72),
+          0 0 0 1px rgba(255, 255, 255, 0.14),
+          inset 0 0 0 2px rgba(0, 0, 0, 0.8);
+      }
+      .phone-screen {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        border-radius: 52px;
+        background: #000;
+        overflow: hidden;
+      }
+      .dynamic-island {
+        position: absolute;
+        top: 16px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 120px;
+        height: 32px;
+        background: #000;
+        border-radius: 999px;
+        z-index: 40;
+      }
+      .dy-topbar {
+        position: absolute;
+        top: 60px;
+        left: 0;
+        right: 0;
+        display: flex;
+        justify-content: center;
+        gap: 28px;
+        font-size: 18px;
+        font-weight: 700;
+        color: rgba(255, 255, 255, 0.65);
+        z-index: 30;
+        text-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+      }
+      .dy-topbar .active {
+        color: #fff;
+        border-bottom: 3px solid #fff;
+        padding-bottom: 4px;
+      }
+
+      /* Vertical scrolling feed track */
+      .feed-track {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 3488px; /* 4 x 872px */
+      }
+      .feed-item {
+        position: relative;
+        width: 412px;
+        height: 872px;
+        overflow: hidden;
+      }
+
+      /* Stereotypical Flyer IP cards */
+      .flyer-1 {
+        background: linear-gradient(160deg, #2b1414 0%, #0f0a0a 100%);
+      }
+      .flyer-2 {
+        background: linear-gradient(160deg, #1b1d33 0%, #0b0c14 100%);
+      }
+      .flyer-3 {
+        background: linear-gradient(160deg, #2b2110 0%, #100d08 100%);
+      }
+      .clickbait-box {
+        position: absolute;
+        top: 230px;
+        left: 28px;
+        right: 28px;
+        text-align: center;
+      }
+      .cb-tag {
+        display: inline-block;
+        background: #ff2c55;
+        color: #fff;
+        font-size: 20px;
+        font-weight: 900;
+        padding: 6px 18px;
+        border-radius: 6px;
+        margin-bottom: 18px;
+      }
+      .cb-title {
+        font-size: 46px;
+        font-weight: 900;
+        line-height: 1.22;
+        color: #ffe600;
+        text-shadow: 0 4px 0 #000;
+      }
+      .cb-sub {
+        margin-top: 16px;
+        font-size: 24px;
+        color: rgba(255, 255, 255, 0.85);
+        background: rgba(0, 0, 0, 0.55);
+        padding: 10px 16px;
+        border-radius: 10px;
+      }
+      .flyer-stamp {
+        position: absolute;
+        top: 520px;
+        left: 50%;
+        transform: translateX(-50%) rotate(-8deg);
+        border: 4px solid rgba(255, 59, 92, 0.85);
+        color: #ff3b5c;
+        font-size: 32px;
+        font-weight: 900;
+        padding: 8px 24px;
+        border-radius: 8px;
+        letter-spacing: 0.1em;
+      }
+
+      /* Real human item 4 */
+      .real-item {
+        background: #141210;
+      }
+      .real-bg {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center 22%;
+        filter: contrast(1.04) saturate(1.06);
+      }
+      .real-grad {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(to top, rgba(0, 0, 0, 0.78) 0%, transparent 45%, rgba(0, 0, 0, 0.35) 100%);
+      }
+
+      /* Douyin bottom & right overlay UI */
+      .dy-bottom {
+        position: absolute;
+        left: 20px;
+        right: 84px;
+        bottom: 42px;
+        z-index: 20;
+      }
+      .dy-author {
+        font-size: 21px;
+        font-weight: 700;
+        margin-bottom: 8px;
+      }
+      .dy-caption {
+        font-size: 17px;
+        line-height: 1.45;
+        color: rgba(255, 255, 255, 0.9);
+      }
+      .dy-rail {
+        position: absolute;
+        right: 16px;
+        bottom: 58px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 22px;
+        z-index: 25;
+      }
+      .rail-btn {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+        font-size: 14px;
+        font-weight: 600;
+      }
+      .heart-svg {
+        width: 40px;
+        height: 40px;
+        fill: rgba(255, 255, 255, 0.92);
+        filter: drop-shadow(0 2px 6px rgba(0,0,0,0.45));
+      }
+      .heart-svg.liked {
+        fill: #ff3b5c;
+      }
+
+      /* Finger swipe gesture indicator */
+      .swipe-finger {
+        position: absolute;
+        left: 50%;
+        top: 620px;
+        transform: translateX(-50%);
+        width: 58px;
+        height: 58px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.32);
+        border: 2px solid rgba(255, 255, 255, 0.8);
+        box-shadow: 0 0 24px rgba(255, 255, 255, 0.35);
+        z-index: 35;
+        opacity: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="6"
+      data-width="1920"
+      data-height="1080"
+    >
+      <div id="stage" class="clip" data-start="0" data-duration="6" data-track-index="0">
+        <!-- Left narrative -->
+        <div class="left-copy">
+          <div class="status-pill" id="pill-bad">
+            <span class="status-dot"></span>
+            <span id="pill-text">用户刷到“传单号” · 0.8秒划走</span>
+          </div>
+          <div class="hero-line" id="hero-bad">
+            观众划走的<br />是<span class="muted">发传单的嘴</span>
+          </div>
+          <div class="hero-line" id="hero-good" style="position:absolute; top:84px; left:0; opacity:0;">
+            停下来看的<br />是<span class="accent">有缺点的活人</span>
+          </div>
+          <div class="sub-line" id="sub-copy">
+            满屏“干货 / 避坑 / 限时变现”，在信息流里毫无停留理由。
+          </div>
+        </div>
+
+        <div class="metric-box">
+          <div>
+            <div class="metric-val" id="m-stay">0.8s</div>
+            <div class="metric-lbl">平均停留时长</div>
+          </div>
+          <div>
+            <div class="metric-val" id="m-action" style="color:#ff6b84;">直接划走</div>
+            <div class="metric-lbl">观众真实动作</div>
+          </div>
+        </div>
+
+        <!-- 3D iPhone -->
+        <div class="phone-wrap" id="phone">
+          <div class="phone-bezel">
+            <div class="phone-screen">
+              <div class="dynamic-island"></div>
+              <div class="dy-topbar">
+                <span>关注</span>
+                <span class="active">推荐</span>
+              </div>
+
+              <div class="feed-track" id="feed">
+                <!-- Feed 1 -->
+                <div class="feed-item flyer-1">
+                  <div class="clickbait-box">
+                    <div class="cb-tag">老板必看</div>
+                    <div class="cb-title">3招教你<br/>业绩翻10倍！</div>
+                    <div class="cb-sub">今天讲透底层逻辑，建议收藏</div>
+                  </div>
+                  <div class="flyer-stamp">传单号 #01</div>
+                  <div class="dy-bottom">
+                    <div class="dy-author">@某总聊商业闭环</div>
+                    <div class="dy-caption">干货满满！老板一定要学会这3个成交密码 #商业思维</div>
+                  </div>
+                </div>
+
+                <!-- Feed 2 -->
+                <div class="feed-item flyer-2">
+                  <div class="clickbait-box">
+                    <div class="cb-tag">行业内幕</div>
+                    <div class="cb-title">花10万买来的<br/>避坑指南！</div>
+                    <div class="cb-sub">听完我这三条，少走5年弯路</div>
+                  </div>
+                  <div class="flyer-stamp">传单号 #02</div>
+                  <div class="dy-bottom">
+                    <div class="dy-author">@某某战略导师</div>
+                    <div class="dy-caption">全是安全正确废话，点赞关注领资料 #创始人IP</div>
+                  </div>
+                </div>
+
+                <!-- Feed 3 -->
+                <div class="feed-item flyer-3">
+                  <div class="clickbait-box">
+                    <div class="cb-tag">限时福利</div>
+                    <div class="cb-title">只要99元<br/>手把手带你变现</div>
+                    <div class="cb-sub">右下角小黄车直接拍，名额有限</div>
+                  </div>
+                  <div class="flyer-stamp">传单号 #03</div>
+                  <div class="dy-bottom">
+                    <div class="dy-author">@爆款变现教练</div>
+                    <div class="dy-caption">点击预约直播间，教你打造个人IP #搞钱</div>
+                  </div>
+                </div>
+
+                <!-- Feed 4: Real Human -->
+                <div class="feed-item real-item">
+                  <img class="real-bg" src="real_frame.jpg" alt="Real talking head" />
+                  <div class="real-grad"></div>
+                  <div class="dy-rail">
+                    <div class="rail-btn">
+                      <svg class="heart-svg" id="heart-icon" viewBox="0 0 24 24">
+                        <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                      </svg>
+                      <span id="like-count">2.4w</span>
+                    </div>
+                  </div>
+                  <div class="dy-bottom">
+                    <div class="dy-author">@YourChannel</div>
+                    <div class="dy-caption">别把创始人IP做成一张传单：同标品，客户凭什么在你这儿买？</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="swipe-finger" id="finger"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const tl = gsap.timeline({ paused: true });
+
+      // Smooth cinematic phone entrance
+      tl.from("#phone", {
+        y: 60,
+        opacity: 0,
+        rotateY: -26,
+        duration: 0.45,
+        ease: "power3.out",
+      }, 0);
+
+      // Swipe 1 (at 0.75s): Feed 1 -> Feed 2
+      tl.fromTo("#finger", { y: 0, opacity: 0, scale: 0.85 }, { y: -260, opacity: 1, scale: 1, duration: 0.28, ease: "power2.out" }, 0.7);
+      tl.to("#finger", { opacity: 0, duration: 0.1 }, 0.98);
+      tl.to("#feed", { y: -872, duration: 0.32, ease: "power4.out" }, 0.78);
+
+      // Swipe 2 (at 1.55s): Feed 2 -> Feed 3 (faster, impatient)
+      tl.fromTo("#finger", { y: 0, opacity: 0, scale: 0.85 }, { y: -290, opacity: 1, scale: 1, duration: 0.24, ease: "power2.out" }, 1.5);
+      tl.to("#finger", { opacity: 0, duration: 0.1 }, 1.74);
+      tl.to("#feed", { y: -1744, duration: 0.28, ease: "power4.out" }, 1.56);
+
+      // Swipe 3 (at 2.35s): Feed 3 -> Real Human (Feed 4) and BRAKE smoothly
+      tl.fromTo("#finger", { y: 0, opacity: 0, scale: 0.85 }, { y: -260, opacity: 1, scale: 1, duration: 0.26, ease: "power2.out" }, 2.3);
+      tl.to("#finger", { opacity: 0, duration: 0.1 }, 2.56);
+      tl.to("#feed", { y: -2616, duration: 0.46, ease: "power3.out" }, 2.36);
+
+      // Rotate phone straighter & push camera slightly closer on the real human!
+      tl.to("#phone", {
+        rotateY: -6,
+        rotateX: 2,
+        scale: 1.03,
+        duration: 0.65,
+        ease: "power3.out",
+      }, 2.65);
+
+      // Transition left narrative from "flyer" to "real human"
+      tl.to("#hero-bad", { opacity: 0, y: -18, duration: 0.28, ease: "power2.in" }, 2.75);
+      tl.to("#hero-good", { opacity: 1, y: 0, duration: 0.38, ease: "power3.out" }, 2.95);
+      tl.call(() => {
+        const pill = document.getElementById("pill-bad");
+        pill.classList.add("good");
+        document.getElementById("pill-text").textContent = "刷到有缺点的活人 · 停下来看完";
+        document.getElementById("sub-copy").textContent = "真实情绪、真实处境、敢亮缺点——先喜欢人，再买单。";
+        document.getElementById("m-stay").textContent = "完整看完";
+        document.getElementById("m-stay").style.color = "#d4af72";
+        document.getElementById("m-action").textContent = "点赞 + 关注";
+        document.getElementById("m-action").style.color = "#d4af72";
+      }, null, 2.9);
+
+      // Heart pop animation on real video
+      tl.to("#heart-icon", {
+        scale: 1.35,
+        fill: "#ff3b5c",
+        duration: 0.18,
+        ease: "back.out(3)",
+      }, 3.6);
+      tl.to("#heart-icon", {
+        scale: 1.0,
+        duration: 0.22,
+        ease: "power2.out",
+      }, 3.78);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

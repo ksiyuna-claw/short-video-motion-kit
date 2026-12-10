@@ -1,0 +1,8 @@
+.DS_Store
+__pycache__/
+*.mp4
+*.webm
+*.mov
+node_modules/
+tmp/
+dist/

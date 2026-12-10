@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      :root {
+        --paper: rgba(247, 242, 232, 0.94);
+        --ink: #1a1714;
+        --ink-dim: #5c5349;
+        --gold: #b88a44;
+        --gold-line: #d4af72;
+        --font: "Noto Sans SC", sans-serif;
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: transparent;
+        font-family: var(--font);
+        -webkit-font-smoothing: antialiased;
+      }
+      #root {
+        position: relative;
+        width: 1920px;
+        height: 1080px;
+        background: transparent;
+      }
+
+      /* Right-side talking-head overlay card (leaves left/center person clear) */
+      .overlay-card {
+        position: absolute;
+        right: 88px;
+        top: 196px;
+        width: 560px;
+        background: var(--paper);
+        border-radius: 20px;
+        padding: 36px 40px;
+        box-shadow:
+          0 24px 60px rgba(0, 0, 0, 0.34),
+          0 2px 8px rgba(0, 0, 0, 0.14);
+        border: 1px solid rgba(255, 255, 255, 0.65);
+      }
+
+      .card-kicker {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 20px;
+        font-weight: 600;
+        letter-spacing: 0.14em;
+        color: var(--gold);
+        margin-bottom: 10px;
+      }
+      .kicker-bar {
+        width: 24px;
+        height: 3px;
+        background: var(--gold-line);
+        border-radius: 2px;
+      }
+      .card-title {
+        font-size: 38px;
+        font-weight: 700;
+        color: var(--ink);
+        line-height: 1.2;
+        margin-bottom: 26px;
+        padding-bottom: 20px;
+        border-bottom: 1px solid rgba(26, 23, 20, 0.1);
+      }
+
+      .steps {
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+      }
+      .step {
+        display: flex;
+        align-items: flex-start;
+        gap: 16px;
+        padding: 16px 18px;
+        border-radius: 12px;
+        background: rgba(26, 23, 20, 0.04);
+        border-left: 4px solid var(--gold-line);
+      }
+      .step-idx {
+        font-size: 22px;
+        font-weight: 700;
+        color: var(--gold);
+        font-variant-numeric: tabular-nums;
+        line-height: 1.3;
+      }
+      .step-text h3 {
+        font-size: 26px;
+        font-weight: 700;
+        color: var(--ink);
+        margin-bottom: 4px;
+      }
+      .step-text p {
+        font-size: 20px;
+        color: var(--ink-dim);
+        line-height: 1.4;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="5"
+      data-width="1920"
+      data-height="1080"
+    >
+      <div id="overlay-panel" class="overlay-card clip" data-start="0.2" data-duration="4.5" data-track-index="0">
+        <div class="card-kicker">
+          <div class="kicker-bar"></div>
+          <span>真人秀核心框架</span>
+        </div>
+        <div class="card-title">把日常拍上头的三层设计</div>
+        <div class="steps">
+          <div class="step" id="st1">
+            <div class="step-idx">01</div>
+            <div class="step-text">
+              <h3>立一个具体任务</h3>
+              <p>别漫无目的拍“今天干了啥”</p>
+            </div>
+          </div>
+          <div class="step" id="st2">
+            <div class="step-idx">02</div>
+            <div class="step-text">
+              <h3>加一点真实障碍</h3>
+              <p>限时、限预算、或当众立个赌注</p>
+            </div>
+          </div>
+          <div class="step" id="st3">
+            <div class="step-idx">03</div>
+            <div class="step-text">
+              <h3>抓逼出来的反应</h3>
+              <p>慌乱、较真、嘴硬，才是人味来源</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // Emil Kowalski motion discipline: crisp ease-out enter (280ms), smooth exit (220ms), never bounce/scale(0)
+      const tl = gsap.timeline({ paused: true });
+
+      tl.from("#overlay-panel", {
+        opacity: 0,
+        x: 36,
+        duration: 0.34,
+        ease: "power3.out",
+      }, 0.2);
+
+      tl.from(["#st1", "#st2", "#st3"], {
+        opacity: 0,
+        y: 12,
+        duration: 0.28,
+        stagger: 0.55,
+        ease: "power3.out",
+      }, 0.55);
+
+      // Clean exit before end
+      tl.to("#overlay-panel", {
+        opacity: 0,
+        x: 24,
+        duration: 0.26,
+        ease: "power2.in",
+      }, 4.35);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

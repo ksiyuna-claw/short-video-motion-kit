@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@500;700;900&display=swap" rel="stylesheet" />
+    <script src="three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body {
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: #0b0a09;
+        font-family: "Noto Sans SC", sans-serif;
+      }
+      #root, #stage {
+        position: relative;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: radial-gradient(circle at 50% 45%, #1d1914 0%, #090807 72%);
+      }
+      #webgl {
+        position: absolute;
+        inset: 0;
+        width: 1920px;
+        height: 1080px;
+      }
+      .hud-top {
+        position: absolute;
+        top: 64px;
+        left: 96px;
+        right: 96px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        z-index: 10;
+        color: rgba(244, 239, 230, 0.65);
+        font-size: 20px;
+        letter-spacing: 0.16em;
+      }
+      .hud-caption {
+        position: absolute;
+        bottom: 84px;
+        left: 96px;
+        right: 96px;
+        text-align: center;
+        z-index: 10;
+      }
+      .cap-1, .cap-2 {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        font-size: 56px;
+        font-weight: 900;
+        letter-spacing: 0.04em;
+        color: #f4efe6;
+        text-shadow: 0 12px 32px rgba(0,0,0,0.8);
+      }
+      .cap-1 span { color: #ff5a5f; }
+      .cap-2 span { color: #d4af72; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="6" data-width="1920" data-height="1080">
+      <div id="stage" class="clip" data-start="0" data-duration="6" data-track-index="0">
+        <canvas id="webgl" width="1920" height="1080"></canvas>
+        <div class="hud-top">
+          <span>IMG2THREEJS / PROCEDURAL 3D B-ROLL</span>
+          <span>THREE.JS WEBGL · LOCAL RENDER</span>
+        </div>
+        <div class="hud-caption">
+          <div class="cap-1" id="cap1">发传单式的 <span>IP 广告</span>，没人想接</div>
+          <div class="cap-2" id="cap2" style="opacity:0;">用 <span>真人秀镜头</span>，把人拍活</div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const canvas = document.getElementById("webgl");
+      const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true });
+      renderer.setSize(1920, 1080, false);
+      renderer.setPixelRatio(1);
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.25;
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(38, 1920 / 1080, 0.1, 100);
+      camera.position.set(0, 0.4, 8.2);
+
+      // Studio 3-point lighting
+      const ambient = new THREE.AmbientLight(0xfff4e4, 0.55);
+      scene.add(ambient);
+
+      const keyLight = new THREE.DirectionalLight(0xffdfaa, 2.4);
+      keyLight.position.set(5, 6, 6);
+      scene.add(keyLight);
+
+      const rimLight = new THREE.DirectionalLight(0x70a8ff, 1.35);
+      rimLight.position.set(-6, 3, -4);
+      scene.add(rimLight);
+
+      const warmFill = new THREE.PointLight(0xd4af72, 2.2, 20);
+      warmFill.position.set(0, -2.5, 4);
+      scene.add(warmFill);
+
+      // --- 1. Procedural 3D Street Flyer Texture & Curved Mesh ---
+      function makeFlyerTexture(tag, headline, sub, bgHex) {
+        const c = document.createElement("canvas");
+        c.width = 512;
+        c.height = 720;
+        const ctx = c.getContext("2d");
+        ctx.fillStyle = bgHex;
+        ctx.fillRect(0, 0, 512, 720);
+
+        ctx.fillStyle = "#ff2e4c";
+        ctx.fillRect(36, 42, 440, 88);
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "900 44px 'Noto Sans SC', sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(tag, 256, 102);
+
+        ctx.fillStyle = "#181512";
+        ctx.font = "900 62px 'Noto Sans SC', sans-serif";
+        ctx.fillText(headline, 256, 250);
+        ctx.fillStyle = "#d9363e";
+        ctx.font = "900 54px 'Noto Sans SC', sans-serif";
+        ctx.fillText(sub, 256, 335);
+
+        // Fake bullet lines
+        ctx.fillStyle = "#6e655c";
+        for (let i = 0; i < 4; i++) {
+          ctx.fillRect(58, 410 + i * 44, 396 - (i % 2) * 60, 18);
+        }
+        // Loud yellow stamp
+        ctx.fillStyle = "#ffcf00";
+        ctx.fillRect(86, 600, 340, 72);
+        ctx.fillStyle = "#111";
+        ctx.font = "900 36px 'Noto Sans SC', sans-serif";
+        ctx.fillText("限时 99 元 · 立即报名", 256, 648);
+
+        const tex = new THREE.CanvasTexture(c);
+        tex.colorSpace = THREE.SRGBColorSpace;
+        return tex;
+      }
+
+      function createCurvedFlyer(tex) {
+        const geo = new THREE.PlaneGeometry(2.3, 3.2, 16, 16);
+        const pos = geo.attributes.position;
+        for (let i = 0; i < pos.count; i++) {
+          const x = pos.getX(i);
+          const y = pos.getY(i);
+          pos.setZ(i, Math.sin(x * 1.1) * 0.14 + Math.cos(y * 0.8) * 0.08);
+        }
+        geo.computeVertexNormals();
+        const mat = new THREE.MeshStandardMaterial({
+          map: tex,
+          roughness: 0.35,
+          metalness: 0.05,
+          side: THREE.DoubleSide,
+        });
+        return new THREE.Mesh(geo, mat);
+      }
+
+      const flyerGroup = new THREE.Group();
+      const flyers = [
+        createCurvedFlyer(makeFlyerTexture("老板必看", "3招成交", "业绩翻10倍!", "#f5efe6")),
+        createCurvedFlyer(makeFlyerTexture("行业内幕", "避坑指南", "花10万买来!", "#efe8dc")),
+        createCurvedFlyer(makeFlyerTexture("私域变现", "手把手教", "零基础起号!", "#f2ebe0")),
+      ];
+      flyers[0].position.set(0, 0.1, 0.25);
+      flyers[1].position.set(-1.7, -0.25, -0.5);
+      flyers[1].rotation.set(0.15, 0.32, 0.18);
+      flyers[2].position.set(1.75, 0.2, -0.45);
+      flyers[2].rotation.set(-0.12, -0.35, -0.15);
+      flyers.forEach(f => flyerGroup.add(f));
+      scene.add(flyerGroup);
+
+      // --- 2. Procedural 3D Cinema Clapperboard + Gold Ring ("真人秀") ---
+      const clapGroup = new THREE.Group();
+
+      // Main slate body
+      const slateCanvas = document.createElement("canvas");
+      slateCanvas.width = 1024;
+      slateCanvas.height = 768;
+      const sctx = slateCanvas.getContext("2d");
+      sctx.fillStyle = "#191715";
+      sctx.fillRect(0, 0, 1024, 768);
+      sctx.strokeStyle = "#d4af72";
+      sctx.lineWidth = 6;
+      sctx.strokeRect(26, 26, 972, 716);
+      sctx.fillStyle = "#d4af72";
+      sctx.font = "700 38px 'Noto Sans SC', sans-serif";
+      sctx.fillText("REALITY SHOW IP · SCENE 01", 64, 110);
+      sctx.fillStyle = "#f4efe6";
+      sctx.font = "900 96px 'Noto Sans SC', sans-serif";
+      sctx.fillText("把人拍活", 64, 290);
+      sctx.fillStyle = "rgba(244,239,230,0.72)";
+      sctx.font = "500 44px 'Noto Sans SC', sans-serif";
+      sctx.fillText("放大真实缺点 · 找回人味", 64, 390);
+      // Grid dividers
+      sctx.strokeStyle = "rgba(212,175,114,0.4)";
+      sctx.lineWidth = 3;
+      sctx.beginPath();
+      sctx.moveTo(64, 460); sctx.lineTo(960, 460);
+      sctx.moveTo(64, 590); sctx.lineTo(960, 590);
+      sctx.moveTo(380, 460); sctx.lineTo(380, 710);
+      sctx.moveTo(680, 460); sctx.lineTo(680, 710);
+      sctx.stroke();
+      sctx.fillStyle = "#d4af72";
+      sctx.font = "700 32px 'Noto Sans SC', sans-serif";
+      sctx.fillText("TAKE: 01", 80, 535);
+      sctx.fillText("ROLL: A-CAM", 405, 535);
+      sctx.fillText("REAL: 100%", 705, 535);
+
+      const slateTex = new THREE.CanvasTexture(slateCanvas);
+      slateTex.colorSpace = THREE.SRGBColorSpace;
+
+      const bodyGeo = new THREE.BoxGeometry(3.6, 2.5, 0.22);
+      const darkMetal = new THREE.MeshStandardMaterial({ color: 0x1a1816, roughness: 0.32, metalness: 0.65 });
+      const frontMat = new THREE.MeshStandardMaterial({ map: slateTex, roughness: 0.28, metalness: 0.25 });
+      const bodyMesh = new THREE.Mesh(bodyGeo, [darkMetal, darkMetal, darkMetal, darkMetal, frontMat, darkMetal]);
+      bodyMesh.position.y = -0.25;
+      clapGroup.add(bodyMesh);
+
+      // Striped clapper stick (hinged on left!)
+      const stickCanvas = document.createElement("canvas");
+      stickCanvas.width = 1024;
+      stickCanvas.height = 160;
+      const stx = stickCanvas.getContext("2d");
+      stx.fillStyle = "#161412";
+      stx.fillRect(0, 0, 1024, 160);
+      stx.fillStyle = "#d4af72";
+      for (let x = -100; x < 1100; x += 170) {
+        stx.beginPath();
+        stx.moveTo(x, 0);
+        stx.lineTo(x + 85, 0);
+        stx.lineTo(x + 35, 160);
+        stx.lineTo(x - 50, 160);
+        stx.closePath();
+        stx.fill();
+      }
+      const stickTex = new THREE.CanvasTexture(stickCanvas);
+      stickTex.colorSpace = THREE.SRGBColorSpace;
+      const stickMat = new THREE.MeshStandardMaterial({ map: stickTex, roughness: 0.28, metalness: 0.35 });
+
+      // Lower fixed strip
+      const lowerStrip = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.36, 0.24), [darkMetal, darkMetal, darkMetal, darkMetal, stickMat, darkMetal]);
+      lowerStrip.position.set(0, 1.18, 0);
+      clapGroup.add(lowerStrip);
+
+      // Upper hinged clapper arm
+      const armPivot = new THREE.Group();
+      armPivot.position.set(-1.8, 1.36, 0);
+      const upperArm = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.36, 0.24), [darkMetal, darkMetal, darkMetal, darkMetal, stickMat, darkMetal]);
+      upperArm.position.set(1.8, 0.18, 0);
+      armPivot.add(upperArm);
+      armPivot.rotation.z = 0.42; // starts open!
+      clapGroup.add(armPivot);
+
+      // Gold metallic halo ring behind clapperboard
+      const ringGeo = new THREE.TorusGeometry(2.65, 0.032, 24, 120);
+      const goldMat = new THREE.MeshStandardMaterial({ color: 0xd4af72, roughness: 0.22, metalness: 0.92 });
+      const ringMesh = new THREE.Mesh(ringGeo, goldMat);
+      ringMesh.position.set(0, 0.15, -0.8);
+      clapGroup.add(ringMesh);
+
+      clapGroup.position.set(0, -5.5, -2.5);
+      clapGroup.rotation.set(0.18, -0.55, 0);
+      clapGroup.scale.set(0.75, 0.75, 0.75);
+      scene.add(clapGroup);
+
+      // --- Deterministic GSAP Timeline driving Three.js render ---
+      const state = { t: 0 };
+      const tl = gsap.timeline({
+        paused: true,
+        onUpdate: () => {
+          renderer.render(scene, camera);
+        },
+      });
+
+      // Phase 1 (0 -> 2.1s): Flyers tumble & float in 3D
+      tl.fromTo(flyerGroup.rotation, { y: -0.35, x: 0.12 }, { y: 0.28, x: -0.06, duration: 2.1, ease: "sine.inOut" }, 0);
+      tl.to(flyers[0].position, { y: 0.35, duration: 1.8, ease: "sine.inOut" }, 0);
+
+      // Phase 2 (2.0 -> 2.75s): Sweep all 3 flyers away in 3D space
+      tl.to(flyers[0].position, { x: -7.5, y: 2.2, z: -3.0, duration: 0.7, ease: "power3.in" }, 2.0);
+      tl.to(flyers[0].rotation, { z: 1.4, y: 1.8, duration: 0.7, ease: "power2.in" }, 2.0);
+      tl.to(flyers[1].position, { x: -8.2, y: -2.0, z: -4.0, duration: 0.65, ease: "power3.in" }, 2.05);
+      tl.to(flyers[2].position, { x: 8.2, y: 1.8, z: -3.5, duration: 0.65, ease: "power3.in" }, 2.08);
+      tl.to("#cap1", { opacity: 0, y: -18, duration: 0.3, ease: "power2.in" }, 2.25);
+
+      // Phase 3 (2.4 -> 6.0s): Clapperboard rises, orbits into hero angle, and CLAPS shut!
+      tl.to(clapGroup.position, { y: 0.15, z: 0.4, duration: 0.85, ease: "power3.out" }, 2.4);
+      tl.to(clapGroup.scale, { x: 1.0, y: 1.0, z: 1.0, duration: 0.85, ease: "power3.out" }, 2.4);
+      tl.to(clapGroup.rotation, { y: 0.16, x: -0.05, duration: 1.1, ease: "power3.out" }, 2.4);
+      tl.to("#cap2", { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 2.85);
+
+      // Clapper stick snaps shut briskly!
+      tl.to(armPivot.rotation, { z: 0.0, duration: 0.14, ease: "power4.in" }, 3.45);
+      // Slight recoil bounce on slate body
+      tl.to(clapGroup.position, { y: 0.04, duration: 0.08, ease: "power2.out" }, 3.59);
+      tl.to(clapGroup.position, { y: 0.16, duration: 0.25, ease: "power2.out" }, 3.67);
+
+      // Hero slow cinematic orbit until 6s
+      tl.to(clapGroup.rotation, { y: -0.14, x: 0.04, duration: 2.3, ease: "sine.inOut" }, 3.65);
+      tl.to(ringMesh.rotation, { z: 1.2, y: 0.4, duration: 3.4, ease: "none" }, 2.5);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+      renderer.render(scene, camera);
+    </script>
+  </body>
+</html>

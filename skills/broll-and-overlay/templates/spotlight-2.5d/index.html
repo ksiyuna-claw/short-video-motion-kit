@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&family=Noto+Serif+SC:wght@700;900&display=swap" rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      :root {
+        --paper: #f6f2ea;
+        --ink: #171512;
+        --ink-dim: #6e655b;
+        --gold: #c2934b;
+        --border: rgba(23, 21, 18, 0.12);
+        --sans: "Noto Sans SC", sans-serif;
+        --serif: "Noto Serif SC", serif;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body {
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: var(--paper);
+        font-family: var(--sans);
+        color: var(--ink);
+        -webkit-font-smoothing: antialiased;
+      }
+      #root, #stage {
+        position: relative;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: var(--paper);
+      }
+
+      /* Scene 1: Editorial SpeedBlur Title Reveal */
+      .title-scene {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        z-index: 20;
+        background: var(--paper);
+      }
+      .title-wrap {
+        position: relative;
+        display: inline-flex;
+        align-items: baseline;
+      }
+      .hero-title {
+        font-family: var(--serif);
+        font-size: 112px;
+        font-weight: 900;
+        letter-spacing: 0.02em;
+        color: var(--ink);
+      }
+      .spark-plus {
+        position: absolute;
+        right: -52px;
+        top: -18px;
+        font-size: 56px;
+        font-weight: 400;
+        color: var(--gold);
+        line-height: 1;
+      }
+      .hero-sub {
+        margin-top: 20px;
+        font-size: 24px;
+        letter-spacing: 0.28em;
+        color: var(--ink-dim);
+        font-weight: 500;
+      }
+
+      /* Scene 2: 2.5D Perspective Card Flyover + Spotlight */
+      .flyover-scene {
+        position: absolute;
+        inset: 0;
+        perspective: 1600px;
+        background: #e9e3d8;
+        z-index: 10;
+        opacity: 0;
+      }
+      .plane-25d {
+        position: absolute;
+        left: -260px;
+        top: -120px;
+        width: 2440px;
+        height: 1320px;
+        display: grid;
+        grid-template-columns: repeat(3, 680px);
+        gap: 44px;
+        padding: 180px 140px;
+        transform-style: preserve-3d;
+        transform: rotateX(24deg) rotateY(-14deg) rotateZ(6deg) scale(1.06);
+      }
+      .doc-card {
+        background: #f9f6f0;
+        border: 1.5px solid rgba(23, 21, 18, 0.14);
+        border-radius: 22px;
+        padding: 40px 44px;
+        height: 460px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        box-shadow: 0 24px 56px rgba(23, 21, 18, 0.1);
+      }
+      .doc-card.focus {
+        border-color: rgba(194, 147, 75, 0.6);
+        box-shadow: 0 32px 72px rgba(23, 21, 18, 0.18);
+      }
+      .card-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .card-tag {
+        font-size: 20px;
+        font-weight: 700;
+        padding: 6px 14px;
+        border-radius: 8px;
+        background: rgba(194, 147, 75, 0.14);
+        color: #8f6422;
+      }
+      .card-meta {
+        font-size: 20px;
+        color: var(--ink-dim);
+      }
+      .card-h2 {
+        font-size: 38px;
+        font-weight: 900;
+        line-height: 1.25;
+        margin: 18px 0 12px;
+      }
+      .card-p {
+        font-size: 24px;
+        line-height: 1.5;
+        color: var(--ink-dim);
+      }
+      .card-foot {
+        display: flex;
+        justify-content: space-between;
+        padding-top: 20px;
+        border-top: 1px solid var(--border);
+        font-size: 20px;
+        color: var(--ink-dim);
+      }
+      .card-foot strong { color: var(--ink); }
+
+      /* Cinematic dark vignette with movable radial spotlight hole */
+      .spotlight-mask {
+        position: absolute;
+        inset: -300px;
+        z-index: 15;
+        pointer-events: none;
+        background: radial-gradient(
+          circle 380px at 50% 50%,
+          rgba(23, 21, 18, 0.0) 0%,
+          rgba(23, 21, 18, 0.04) 48%,
+          rgba(23, 21, 18, 0.62) 100%
+        );
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="5" data-width="1920" data-height="1080">
+      <div id="stage" class="clip" data-start="0" data-duration="5" data-track-index="0">
+        <!-- Scene 1: Editorial Title -->
+        <div class="title-scene" id="s1">
+          <div class="title-wrap">
+            <div class="hero-title" id="hero-title">真人秀三层设计</div>
+            <div class="spark-plus" id="spark">+</div>
+          </div>
+          <div class="hero-sub" id="hero-sub">REALITY SHOW IP · SYSTEM OVERVIEW</div>
+        </div>
+
+        <!-- Scene 2: 2.5D Card Flyover + Moving Spotlight -->
+        <div class="flyover-scene" id="s2">
+          <div class="plane-25d" id="plane">
+            <div class="doc-card">
+              <div>
+                <div class="card-top">
+                  <span class="card-tag">LAYER 01</span>
+                  <span class="card-meta">日常场景</span>
+                </div>
+                <div class="card-h2">立一个具体任务</div>
+                <div class="card-p">不要漫无目的拍“我的一天”，给镜头一个必须完成的目标。</div>
+              </div>
+              <div class="card-foot"><span>作用</span><strong>制造期待感</strong></div>
+            </div>
+
+            <div class="doc-card focus">
+              <div>
+                <div class="card-top">
+                  <span class="card-tag">CORE · LAYER 02</span>
+                  <span class="card-meta">人味核心</span>
+                </div>
+                <div class="card-h2">加一点真实障碍</div>
+                <div class="card-p">限时、限预算、或者当众立一个赌注——把最真实的情绪和缺点逼出来。</div>
+              </div>
+              <div class="card-foot"><span>作用</span><strong>放大真实缺点</strong></div>
+            </div>
+
+            <div class="doc-card">
+              <div>
+                <div class="card-top">
+                  <span class="card-tag">LAYER 03</span>
+                  <span class="card-meta">情绪落点</span>
+                </div>
+                <div class="card-h2">抓逼出来的反应</div>
+                <div class="card-p">慌乱、较真、嘴硬、自嘲——观众记住的永远不是稿子，是活人反应。</div>
+              </div>
+              <div class="card-foot"><span>作用</span><strong>建立人格认同</strong></div>
+            </div>
+
+            <div class="doc-card">
+              <div>
+                <div class="card-top"><span class="card-tag">CASE 01</span><span class="card-meta">实操</span></div>
+                <div class="card-h2">老板亲自开一单</div>
+                <div class="card-p">输了全团队带薪放假，自己留公司顶班。</div>
+              </div>
+              <div class="card-foot"><span>类型</span><strong>赌注任务</strong></div>
+            </div>
+
+            <div class="doc-card">
+              <div>
+                <div class="card-top"><span class="card-tag">CASE 02</span><span class="card-meta">实操</span></div>
+                <div class="card-h2">一小时清滞销款</div>
+                <div class="card-p">真实压力之下，根本来不及端着演完美人设。</div>
+              </div>
+              <div class="card-foot"><span>类型</span><strong>限时挑战</strong></div>
+            </div>
+
+            <div class="doc-card">
+              <div>
+                <div class="card-top"><span class="card-tag">CASE 03</span><span class="card-meta">实操</span></div>
+                <div class="card-h2">敢亮无伤大雅的缺点</div>
+                <div class="card-p">优点让人敬而远之，真实缺点让人喜欢你。</div>
+              </div>
+              <div class="card-foot"><span>类型</span><strong>人设支点</strong></div>
+            </div>
+          </div>
+          <div class="spotlight-mask" id="spot"></div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const tl = gsap.timeline({ paused: true });
+
+      // 0.0 -> 1.6s: SpeedBlur editorial title entrance + spark pop (transform-only for sub-pixel smoothness)
+      tl.fromTo("#hero-title",
+        { opacity: 0, x: -28, scale: 0.96, filter: "blur(14px)" },
+        { opacity: 1, x: 0, scale: 1, filter: "blur(0px)", duration: 0.45, ease: "power4.out" },
+        0.1
+      );
+      tl.fromTo("#spark",
+        { opacity: 0, scale: 0.4, rotation: -45 },
+        { opacity: 1, scale: 1, rotation: 0, duration: 0.35, ease: "back.out(2.4)" },
+        0.35
+      );
+      tl.from("#hero-sub", { opacity: 0, y: 12, duration: 0.32, ease: "power3.out" }, 0.48);
+
+      // 1.45 -> 1.85s: Crisp cross-zoom into 2.5D flyover plane
+      tl.to("#s1", { opacity: 0, scale: 1.06, filter: "blur(8px)", duration: 0.32, ease: "power3.in" }, 1.45);
+      tl.to("#s2", { opacity: 1, duration: 0.3, ease: "power2.out" }, 1.55);
+
+      // 1.55 -> 5.0s: 2.5D camera glide across cards + moving spotlight
+      tl.fromTo("#plane",
+        { x: 180, y: 60, scale: 0.98 },
+        { x: -240, y: -40, scale: 1.08, duration: 3.45, ease: "power2.inOut" },
+        1.55
+      );
+      tl.fromTo("#spot",
+        { x: -340, y: -60 },
+        { x: 140, y: 20, duration: 3.45, ease: "power2.inOut" },
+        1.55
+      );
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>
